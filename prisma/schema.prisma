@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Pupil {
+  id            String   @id @default(uuid())
+  first_name    String
+  last_name     String
+  date_of_birth DateTime?
+  age           Int?
+  grade         String
+  school        String?
+  parent_email  String?
+  parent_name   String?
+  gender        String?
+  notes         String?  @db.Text
+  status        String   @default("active")
+  created_date  DateTime @default(now())
+  updated_date  DateTime @updatedAt
+
+  assessments        Assessment[]
+  observations       Observation[]
+  instructional_plans InstructionalPlan[]
+}
+
+model Assessment {
+  id               String   @id @default(uuid())
+  pupil_id         String
+  pupil_name       String
+  assessor_role    String?
+  assessment_type  String?
+  responses        Json?
+  results          Json?
+  confidence_level String?
+  recommendations  String?  @db.Text
+  share_token      String?  @unique
+  status           String   @default("in_progress")
+  email_sent       Boolean  @default(false)
+  created_date     DateTime @default(now())
+  updated_date     DateTime @updatedAt
+
+  pupil Pupil @relation(fields: [pupil_id], references: [id], onDelete: Cascade)
+
+  @@index([pupil_id])
+  @@index([share_token])
+}
+
+model Observation {
+  id               String   @id @default(uuid())
+  pupil_id         String
+  pupil_name       String?
+  observation_type String?
+  content          String   @db.Text
+  skill_area       String?
+  mastery_level    Int?
+  created_date     DateTime @default(now())
+  updated_date     DateTime @updatedAt
+
+  pupil Pupil @relation(fields: [pupil_id], references: [id], onDelete: Cascade)
+
+  @@index([pupil_id])
+}
+
+model InstructionalPlan {
+  id                  String   @id @default(uuid())
+  pupil_id            String
+  pupil_name          String?
+  learning_difference String?
+  subject             String
+  topic               String
+  grade_level         String?
+  plan_content        String?  @db.LongText
+  lesson_structure    String?  @db.Text
+  visual_aids         String?  @db.Text
+  activities          String?  @db.Text
+  assessment_methods  String?  @db.Text
+  created_date        DateTime @default(now())
+  updated_date        DateTime @updatedAt
+
+  pupil Pupil @relation(fields: [pupil_id], references: [id], onDelete: Cascade)
+
+  @@index([pupil_id])
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  password     String
+  name         String?
+  role         String   @default("user")
+  created_date DateTime @default(now())
+  updated_date DateTime @updatedAt
+}
